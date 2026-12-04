@@ -80,6 +80,10 @@ public class MyApplication extends Application {
             );
 
             options.setAttachThreads(true);
+            // MyBaseActivity.addAttachment() writes a ~14 MB file for the slow-profiling demo.
+            // Envelopes that size fail to upload from tda, so the SDK drops
+            // attachments over 5 MB (default is 20 MB). Screenshots and view hierarchies still fit.
+            options.setMaxAttachmentSize(5 * 1024 * 1024);
             options.setEnablePerformanceV2(true);
             options.getSessionReplay().setOnErrorSampleRate(1.0);
             options.getSessionReplay().setSessionSampleRate(1.0);
