@@ -84,6 +84,9 @@ public class MyApplication extends Application {
             // Envelopes that size fail to upload from tda, so the SDK drops
             // attachments over 5 MB (default is 20 MB). Screenshots and view hierarchies still fit.
             options.setMaxAttachmentSize(5 * 1024 * 1024);
+            // On Sauce Labs emulators, TCP uploads over ~16-48 KB stall (HTTP 408), so error
+            // envelopes never arrive. Send envelopes over HTTP/3 instead (Android 14+).
+            options.setTransportFactory(new QuicTransportFactory(this));
             options.setEnablePerformanceV2(true);
             options.getSessionReplay().setOnErrorSampleRate(1.0);
             options.getSessionReplay().setSessionSampleRate(1.0);
