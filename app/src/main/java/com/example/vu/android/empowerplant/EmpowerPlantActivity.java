@@ -121,6 +121,9 @@ public class EmpowerPlantActivity extends MyBaseActivity {
             Intent intent = new Intent(this, MainActivity.class);
             startActivity(intent);
             return true;
+        } else if (item.getItemId() == R.id.action_open_webstore) {
+            startActivity(new Intent(this, WebStoreActivity.class));
+            return true;
         }
         return(super.onOptionsItemSelected(item));
     }

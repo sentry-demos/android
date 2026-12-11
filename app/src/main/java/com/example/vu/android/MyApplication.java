@@ -10,6 +10,7 @@ import android.util.Log;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Toast;
+import com.example.vu.android.empowerplant.WebStoreActivity;
 import io.sentry.Hint;
 import io.sentry.ISpan;
 import io.sentry.SamplingContext;
@@ -18,6 +19,7 @@ import io.sentry.SentryReplayEvent;
 import io.sentry.android.fragment.FragmentLifecycleIntegration;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import io.sentry.Sentry;
@@ -52,6 +54,8 @@ public class MyApplication extends Application {
 
     public static volatile Context appContext = null;
     public static volatile boolean isRelaunchedForSend = false;
+    /** Random email of this launch's Sentry user, shared with the web store. */
+    public static volatile String userEmail = null;
 
     @Override
     public void onCreate() {
@@ -88,6 +92,11 @@ public class MyApplication extends Application {
             options.getSessionReplay().setOnErrorSampleRate(1.0);
             options.getSessionReplay().setSessionSampleRate(1.0);
             options.getLogs().setEnabled(true);
+            // Connect WebView traces: the Sentry Gradle plugin instruments WebView.loadUrl() to
+            // write the current trace as `sentry-trace` / `baggage` <meta> tags, and the web
+            // store's pageload continues it. Applies to every WebView, so only list trusted hosts.
+            options.getWebViewTracing().setAllowedHosts(
+                    Collections.singletonList(WebStoreActivity.HOST));
 
             options.setBeforeSend((event, hint) -> {
 
@@ -166,6 +175,7 @@ public class MyApplication extends Application {
             sb.append(AlphaNumericString.charAt(index));
         }
         String email = sb.toString() + "@example.com";
+        userEmail = email;
 
         User user = new User();
         user.setEmail(email);

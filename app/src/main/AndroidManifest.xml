@@ -39,6 +39,13 @@
             android:name=".empowerplant.StoreItemDetailActivity"
             android:exported="false"
             android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar" />
+        <!-- Handles configuration changes itself, so rotating doesn't reload the page -->
+        <activity
+            android:name=".empowerplant.WebStoreActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
+            android:exported="false"
+            android:label="@string/title_activity_web_store"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
         <meta-data
             android:name="io.sentry.dsn"
             android:value="https://f5d73f6d72e0ee1698cd1ce23cde4ede@o87286.ingest.us.sentry.io/4508968118321152" />
