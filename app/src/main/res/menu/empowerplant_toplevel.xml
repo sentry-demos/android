@@ -23,6 +23,12 @@
                 android:icon="@drawable/outline_handyman_white_24dp"
                 android:title="List App"
                 app:showAsAction="always"/>
+            <!-- Last, so the existing items keep their positions for TDA -->
+            <item
+                android:id="@+id/action_open_webstore"
+                android:icon="@drawable/ic_baseline_language_24"
+                android:title="Web Store"
+                app:showAsAction="always"/>
         </menu>
     </item>
 

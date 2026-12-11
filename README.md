@@ -21,6 +21,7 @@ This app demonstrates how to use Sentry in an Android application:
 - Time to Initial/Full Display
 - Automatic Instrumentation for UI Activity (UI Load, App Start Warm/Cold, Slow and Frozen Frames, OkHttp Library, File I/O Instrumentation, SQLite and Room query)
 - Manual Instrumentation
+- WebView traces connected to the web store and backend ([details](#web-store))
 - Profiling
 - CPU Usage, Memory
 
@@ -35,8 +36,8 @@ This app demonstrates how to use Sentry in an Android application:
 
 | dependency    | version
 | ------------- |:-------------:|
-| sentry-java | 8.17.0 |
-| sentry-android-gradle-plugin | 5.8.0 |
+| sentry-java | 8.68.0 |
+| sentry-android-gradle-plugin | 6.29.0 |
 | Android Studio Narwhal | 2025.1.1 Patch 1 |
 | Android Gradle Plugin | 8.6.0 (requires a minimum Gradle version of 8.7) |
 | sentry-cli | 2.44.0 |
@@ -92,6 +93,24 @@ OpenJDK 64-Bit Server VM Homebrew (build 21.0.2, mixed mode, sharing)
 3. If your device is API 35+ and you care about profiling data, run `./setup_profiling_device.sh` once the device is booted. On API 35+ the SDK uses the platform ProfilingManager (Perfetto) backend, and the Android Framework rate limits profiling requests, so profiles come back sparse or missing without this. Re-run after every cold boot or "Wipe Data". See [the profiling limitations docs](https://docs.sentry.io/platforms/android/profiling/#limitations).
 4. Open the app, add items to cart, check out; open List App and click error-related buttons
 ![demo](screenshots/demo.gif)
+
+## Web Store
+
+**More > Web Store** loads the Empower Plant React store (`https://empower-plant.com/products`) in a `WebView`. The Sentry Gradle plugin instruments `WebView.loadUrl()`, and `options.getWebViewTracing().setAllowedHosts(...)` in `MyApplication` lists the hosts that receive the app's trace. The SDK writes it into the page as `sentry-trace` and `baggage` `<meta>` tags, so one trace runs from the app through the web page to the backend:
+
+```
+ui.load – WebStoreActivity                     (android)
+└─ ui.webview.load – webview/empower-plant
+   └─ pageload – /products                     (Empower React project)
+      └─ http.client – GET flask…/products
+         └─ http.server …                      (Flask)
+```
+
+The `ui.webview.load` span and time to full display end when the page has loaded. The React app fetches the products after that, inside the web pageload.
+
+This needs Sentry Android Gradle Plugin 6.29.0 or later, Sentry Android SDK 8.67.0 or later, and `androidx.webkit:webkit`.
+
+<img width="320" alt="Web Store screen" src="screenshots/web-store.png">
 
 ## How To Make a New Release
 
